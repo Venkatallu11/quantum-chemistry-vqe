@@ -227,9 +227,14 @@ affect the result.
 
 \begin{itemize}
 \item \textbf{Device debiasing disabled}, passed explicitly per circuit.
-With debiasing enabled the same job is priced at approximately $\$13{,}600$
-rather than $\$3{,}882$. Debiasing also averages over qubit permutations,
-which would confound a correction model calibrated to specific gates.
+For native-gate jobs the provider leaves debiasing off by
+default~\cite{ionqdebias}, so this was belt-and-braces rather than a
+change of setting; we passed it explicitly so the submitted payload
+records the choice. Enabling it raises the \emph{per-circuit minimum
+charge} rather than scaling the gate-based cost, which on an $81$-circuit
+job is a substantial difference. Debiasing also averages over qubit
+permutations, which would confound a correction model calibrated to
+specific gates.
 \item \textbf{$1100$ shots per circuit}, fixed in advance.
 \item \textbf{A single submission}, with no resubmission permitted. No
 circuit was re-run and no outlier was discarded.
@@ -238,12 +243,15 @@ device at $2000$ shots, verified to rebuild with identical gate counts.
 \end{itemize}
 
 The job was submitted 2026-10-14 05:34~UTC and completed 2026-10-16
-03:36~UTC. Cost was $\$3{,}882.21$ by the provider's estimate endpoint and
-$\$3{,}875.18$ by an independent rate-card calculation, a $\$7.03$
-discrepancy. Single-qubit gates accounted for $58.9\%$ of the total
-($12{,}582$ one-qubit and $1{,}302$ two-qubit gates), which is worth
-noting because circuit-optimisation effort in this architecture is often
-directed at two-qubit count alone.
+03:36~UTC. The \textbf{billed} cost was $\$3{,}875.29$. For reference, the
+provider's own estimate endpoint had quoted $\$3{,}882.21$ and an
+independent rate-card calculation $\$3{,}875.18$; the latter was accurate
+to $\$0.11$ and the endpoint overestimated by $\$6.92$. Single-qubit gates
+accounted for $58.6\%$ of the cost on the provider's figures ($12{,}582$
+one-qubit against $1{,}302$ two-qubit gates); our independently fitted
+rate model gives $58.9\%$, and we quote the provider's value. Either way
+the point stands, and is worth noting because circuit-optimisation effort
+in this architecture is usually directed at two-qubit count alone.
 
 Two pre-registered gates were checked before analysis: the Schmidt sign
 convention reproduced stored ideal data to $3.2\times10^{-5}$ (limit
@@ -254,10 +262,18 @@ $10^{-3}$), and all $84$ required circuits were present.
 \subsection{Hardware against noise models}
 
 Table~\ref{tab:main} gives the three estimators on hardware and on three
-noise models run through the identical pipeline. We stress that
+noise models run through the identical pipeline. Two points of
+nomenclature matter here and we are explicit about both. First,
 \emph{aria-1} and \emph{forte-1} denote device noise \emph{models} offered
 for simulation, not hardware; the Aria-1 device has been retired and no
-submission to it is possible. Only the final row is hardware.
+submission to it is possible. Only the final row is hardware. Second, and
+importantly for the comparison, \textbf{\emph{forte-1} is not a model of
+Forte Enterprise~1}: the simulator offers a separate
+\texttt{forte-enterprise-1} model, which we did not use. The comparison
+below therefore holds the pipeline fixed while changing both the noise
+model and the device, and the quantitative mismatch we report must be read
+with that caveat. Repeating the analysis against the matching model is the
+first item of future work.
 
 \begin{table}[t]
 \caption{Energy error against exact FCI, in kcal/mol, and shared-frame
@@ -512,9 +528,11 @@ therefore a lower-variance estimator, not a larger shot budget.
 \subsection{Practical notes}
 
 Three observations may help others budgeting work on this architecture.
-Single-qubit gates were $58.9\%$ of this job's cost, so optimising
+Single-qubit gates were $58.6\%$ of this job's cost, so optimising
 two-qubit count alone leaves most of the bill untouched. Device debiasing
-multiplies cost by roughly $3.5\times$ and is on by default. Finally, we
+is off by default for native-gate jobs and raises the per-circuit minimum
+charge rather than scaling gate cost~\cite{ionqdebias}, which matters most
+for jobs made of many small circuits. Finally, we
 encountered three defects in the provider's Qiskit integration: two in
 multi-circuit result parsing and histogram scaling, since fixed upstream
 but not at the time in a tagged release, and one in which a cost-estimate
@@ -557,6 +575,15 @@ accounts for the remainder. The shared-frame number should therefore be
 read as a measurement of what oracle-assisted reconstruction can recover,
 not as a validation of the physics-based correction.
 
+\textbf{The job did not execute as one continuous block.} The $81$
+circuits ran in three windows spread over $46$ hours: 14 October
+05:00--07:00, 15 October 04:00--08:00, and 15 October 16:00 to 16 October
+03:36~UTC. Device calibration can drift between windows, so the dataset is
+not a single-time-point snapshot, and any slow drift is aliased into what
+we report as a static correction discrepancy. Whether the residuals track
+the execution window is the second item of future work, and it is testable
+from the committed per-circuit data.
+
 \textbf{The three reused circuits} were taken at $2000$ shots from an
 earlier job on the same device, so the dataset is not uniform in shot
 count.
@@ -584,13 +611,14 @@ Both point away from more mitigation and towards lower-variance
 estimators and honest fit reporting.
 
 \begin{acknowledgments}
-This work was supported by the IonQ Research Credits Program. We thank
-Vadim Karpusenko (IonQ) for technical guidance throughout, for identifying
-the native-gate compilation issue, for proposing the measurement-grouping
-reduction, and in particular for the review of this repository's source
-that identified the exact-state dependence described in
-Sec.~\ref{sec:limits}. The pre-registration conditions for the hardware
-run were set by IonQ and are reported verbatim.
+This work was supported by the IonQ Research Credits Program, which we
+gratefully acknowledge for the hardware allocation, for technical guidance
+throughout, for identifying the native-gate compilation issue, for
+proposing the measurement-grouping reduction, and in particular for the
+review of this repository's source that identified the exact-state
+dependence described in Sec.~\ref{sec:limits}. The pre-registration
+conditions for the hardware run were set by IonQ and are reported
+verbatim.
 
 In accordance with arXiv's policy on generative AI tools, we disclose that
 a large language model (Anthropic Claude) was used as a coding and drafting
@@ -630,6 +658,11 @@ quantum-classical algorithms}, New J. Phys. \textbf{18}, 023023 (2016).
 A. Mezzacapo, C. Hadfield, and S. Sheldon, \emph{Doubling the size of
 quantum simulators by entanglement forging}, PRX Quantum \textbf{3},
 010309 (2022).
+
+\bibitem{ionqdebias} IonQ, \emph{Error mitigation and debiasing:
+default settings and availability},
+\url{https://docs.ionq.com/features/error-mitigation-debiasing#default-settings-and-availability}
+(accessed 20 November 2026).
 
 \bibitem{pyscf} Q. Sun \emph{et al.}, \emph{PySCF: the Python-based
 simulations of chemistry framework}, WIREs Comput. Mol. Sci. \textbf{8},

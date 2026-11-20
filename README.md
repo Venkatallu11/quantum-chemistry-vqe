@@ -13,7 +13,7 @@ removed.
 ### The short version
 
 In October 2026 we put an 8-qubit forged H4 calculation on a live
-trapped-ion machine — a ~$3,882 job on IonQ Research Credits, with the
+trapped-ion machine — a $3,875 job on IonQ Research Credits, with the
 analysis frozen and committed before the data existed. One submission,
 no retries.
 
@@ -66,7 +66,7 @@ every limitation disclosed below.
 **Project status: the H4 real-hardware run is done, and it did not
 reach chemical accuracy on the headline estimator.** On 16 Oct 2026 the
 full 84-circuit H4 design ran on live `qpu.forte-enterprise-1` (job
-`01a138e7`, estimated $3,882.21). The frame-free number — the honest one — came in
+`01a138e7`, billed $3,875.29). The frame-free number — the honest one — came in
 at **3.46 kcal/mol**, against 0.83 predicted by the forte-1 noise model.
 The full result, including what went wrong and where, is in §1.
 Everything past H4 is still simulator-only.
@@ -205,10 +205,11 @@ simulator submissions* (not reused or bootstrapped data), never hardware.
 
 **Plan, as submitted:** the full 84-circuit design (4 GC groups × 21
 slots) at 1,100 shots on `qpu.forte-enterprise-1`; 81 new circuits plus 3
-reused from the 10 Sep hardware job. Cost $3,875 (IonQ's own estimate
-endpoint, read around an SDK field-name bug) to $3,882 (rate-card
-formula), within the $5,352.16 approved. IonQ's predicted queue time was
-~14.5 days; the job actually sat ~46 hours.
+reused from the 10 Sep hardware job. Estimated $3,875 (rate-card formula)
+to $3,882 (IonQ's own estimate endpoint, read around an SDK field-name
+bug), within the $5,352.16 approved. The eventual billed figure was
+$3,875.29, so the rate-card model was the accurate one. IonQ's predicted
+queue time was ~14.5 days; the job ran in three windows over ~46 hours.
 
 **Fresh simulator submissions at 1,100 shots, shared-frame error vs exact
 (kcal/mol):**
@@ -401,15 +402,28 @@ testing.
 
 #### Conditions, as agreed with IonQ in advance
 
-`debiasing=False` passed explicitly on every circuit (with debiasing on,
-the identical job costs ~$13,600); 1,100 shots per circuit; a single
+`debiasing=False` passed explicitly on every circuit — for native-gate
+jobs IonQ leaves debiasing off by default, and enabling it raises the
+per-circuit minimum charge rather than scaling gate cost, so this recorded
+the choice rather than changing a setting; 1,100 shots per circuit; a single
 submission with no resubmission permitted; Job ID posted to the IonQ
 ticket on submission. Submitted 2026-10-14 05:34 UTC, completed
-2026-10-16 03:36 UTC. Cost $3,882.21 by IonQ's own estimate endpoint and
-our independent rate-card model, against the $5,352.16 approved under the
-IonQ Research Credits Program; the final billed figure is not yet
-reported back through the API (`billed_cost_usd` is still null) and will
-be updated here when it is.
+2026-10-16 03:36 UTC. **Billed: $3,875.29**, against the $5,352.16
+approved under the IonQ Research Credits Program, leaving $1,476.87 valid
+to 29 January 2027. IonQ's estimate endpoint had quoted $3,882.21 and our
+independent rate-card model $3,875.18 — the rate-card model was accurate
+to $0.11, the endpoint overestimated by $6.92.
+
+The 81 circuits did **not** run as one continuous block: three windows
+over 46 hours (14 Oct 05:00-07:00, 15 Oct 04:00-08:00, 15 Oct 16:00 to
+16 Oct 03:36 UTC). Calibration can drift between windows, so any slow
+drift is aliased into what we report as a static correction discrepancy.
+
+**The noise model we compare against is `forte-1`, which is NOT a model of
+Forte Enterprise 1.** The simulator offers a separate
+`forte-enterprise-1` model that we did not use. The comparison changes
+both the noise model and the device at once; re-running it against the
+matching model is open work.
 
 **What this run is, stated plainly:** a hardware-versus-noise-model
 comparison in which the model won on the raw observable and lost on the
@@ -522,6 +536,11 @@ specific Hamiltonian is more noise-sensitive. Not yet understood.
   submissions per backend (8 numbers total) specifically because a
   single lucky run isn't evidence — every one of those 8 real numbers is
   reported above, not just the best one.
+- **The `forte-1` noise model is not a model of Forte Enterprise 1.** A
+  separate `forte-enterprise-1` simulator model exists and was not used,
+  so the hardware-vs-model comparison varies both at once.
+- **The job ran in three windows over 46 hours**, not continuously, so
+  calibration drift is aliased into the reported static discrepancy.
 - **The analytic correction is worth 0.15 kcal/mol on the shared-frame
   estimator** (1.017 with it disabled, 0.864 with it). The joint frame fit
   — the oracle-dependent component — does the rest.
