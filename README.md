@@ -2,6 +2,8 @@
 
 [![Qiskit Ecosystem](https://qisk.it/e-e52f2069)](https://qisk.it/e)
 
+[**Offline research follow-up, Tasks 85–92**](research/forging/README.md) — Reanalysis of the H4 hardware counts and local H6/H8 simulations. Fitting the shared frame on training data alone still improved the residual score after rescaling. In the H8 geometry sweep, a classical control beat all 500 early-preconditioned hybrid trials at equal Hamiltonian application counts.
+
 **A from-scratch quantum chemistry engine, and an honest account of
 where it breaks.** No PySCF, no Psi4, no lookup tables for the core math
 — Gaussian integrals, Hartree-Fock, and the qubit Hamiltonian are all
@@ -332,15 +334,18 @@ opposite is true. All values on the same 732 residual terms:
 | 1.8 — blind optimum | **3.97** | 0.940 |
 | 3.0 | 7.64 | 1.166 |
 
-**The correction under-corrects by a factor of ~1.8.** Held-out validation
-(fit alpha on half the slots, score the other half) confirms it isn't
-overfitting: 4.97 to 3.89 in one fold, 7.04 to 4.41 in the other.
+**The in-sample residual minimum is near 1.8.** The original split fitted the
+shared frame on all slots. A [retrospective reanalysis](research/forging/README.md)
+fits both frame and scale on each training half. Mean squared standardized
+test residuals fall from 5.50 to 4.07 and 7.40 to 4.93. These scores use
+archived effective ratios and no test-set degrees-of-freedom subtraction.
+Both folds share a hardware batch and an exact-state prior.
 
 Three things follow, and the third is unwelcome:
 
 1. The magnitude really is miscalibrated — but in the direction opposite
    to what the residuals suggested to us.
-2. Fixing it removes only **about a third** of the excess (5.93 to 3.97,
+2. Fixing it removes only **about 40%** of the excess (5.93 to 3.97,
    against a target near 1). Something beyond a scalar factor is still wrong.
 3. **The better-fitting correction gives a worse energy** (0.940 vs
    0.864). Fit quality and accuracy are decoupled here. chi2 is a good
@@ -351,7 +356,7 @@ Per-group alphas fit better in-sample (chi2 3.75 at (1.9,1.4,2.0,1.3), err
 0.637 — the lowest energy this data gives) and the two groups needing the
 most correction are exactly the two the residual table flagged. **We are
 not claiming that 0.637.** Under the earlier weighting the same model moved
-to (2.0,1.5,2.1,1.6) and 0.678, its held-out score was no better than the
+to (2.0,1.5,2.1,1.6) and 0.678, its original split score was no better than the
 global model's in one fold and worse in the other, and its fitted vectors
 swung from (2.0,1.7,2.4,1.9) to (2.1,1.3,1.9,1.1). Four parameters are not
 determined by this dataset.

@@ -1,0 +1,5 @@
+1.2 medians measured, positive, random [0.00052417 0.00051833 0.00052385] classical 0.00013128212347558943 wins vs classical, random 0 52 fidelity wins 91 passes 100
+1.4 medians measured, positive, random [0.00755526 0.00780192 0.00756038] classical 0.0037344582024289633 wins vs classical, random 0 50 fidelity wins 85 passes 100
+1.8 medians measured, positive, random [0.18445728 0.1867518  0.18456512] classical 0.09634734539288829 wins vs classical, random 0 48 fidelity wins 89 passes 100
+1.7 medians measured, positive, random [0.09995973 0.1004406  0.09971389] classical 0.05792665803283183 wins vs classical, random 0 37 fidelity wins 93 passes 100
+1.9 medians measured, positive, random [0.28227233 0.26118765 0.28428839] classical 0.14419434720998542 wins vs classical, random 0 64 fidelity wins 86 passes 4

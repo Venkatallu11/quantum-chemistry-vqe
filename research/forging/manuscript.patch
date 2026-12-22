@@ -1,0 +1,154 @@
+--- a/paper/h4_forte_benchmark.tex
++++ b/paper/h4_forte_benchmark.tex
+@@ -37,13 +37,13 @@
+ discrepancy to high-weight $XY$ strings carrying the largest corrections
+ and to a signed offset in one group. Refitting a single correction-magnitude
+ parameter, blind to the reference energy, shows the model
+-\emph{under}-corrects by $\approx1.8\times$; repairing this removes only a
+-third of the excess and makes the energy slightly worse, so fit quality and
++\emph{under}-corrects by $\approx1.8\times$; rescaling removes about two
++fifths of the excess and makes the energy slightly worse, so fit quality and
+ accuracy are decoupled. We conclude that a noise model calibrated on raw
+ observables must not be assumed predictive of corrected ones, that
+ bootstrap resampling understates submission-to-submission variance, and
+-that at $1100$ shots the oracle-free estimator is shot-noise limited rather
+-than noise limited, so mitigation alone cannot close the gap.
++that finite sampling can itself produce errors above the target at
++$1100$ shots. Its share of the hardware discrepancy remains uncertain.
+ \end{abstract}
+ 
+ \maketitle
+@@ -178,9 +178,11 @@
+ The three noise parameters --- a $\mathrm{ZZ}$ depolarising rate
+ $p_{ZZ}=0.014593$, a $\mathrm{GPi}$ rate $p_{\mathrm{GPi}}=0.000119$, and a
+ $\mathrm{GPi2}$ rate $p_{\mathrm{GPi2}}=0.0004$ --- were fixed before the
+-hardware run from independent characterisation and never retuned on
+-hardware data. The correction ratios $r_\ell$ for this experiment lie
+-between $1.00$ and about $1.20$.
++hardware run. The ZZ and GPi rates come from Tasks 31A and 30B,
++respectively, as recorded in Task 37B. The GPi2 value was selected for
++the Forte-1 simulator in Task 59 and frozen in Task 73. These rates were
++not recalibrated on the target hardware. Among 732 retained terms the
++effective ratios after clipping range from approximately 0.15 to 1.57.
+ 
+ \subsection{Three estimators}
+ 
+@@ -446,28 +448,33 @@
+ 
+ The hypothesis we set out to test --- that the correction overshoots ---
+ is therefore refuted in its direction. The correction \emph{under}-corrects
+-by roughly a factor of $1.8$. Held-out validation confirms this is not
+-overfitting: fitting $\alpha$ on half the slots and scoring the other half
+-improves $\chi^2/\mathrm{dof}$ from $4.97$ to $3.89$ in one fold
+-($\alpha=1.9$) and from $7.04$ to $4.41$ in the other ($\alpha=1.7$).
++by roughly a factor of $1.8$. The original split used a shared frame fitted on all
++slots, so its scores are not independent validation. We repeated the
++alternating-slot split, fitting both frame and scale on training slots
++alone. This retrospective reconstruction uses archived effective ratios
++after clipping, treats 24 excluded ratios as zero in the fit, and scores
++only the 732 retained terms with fixed uncertainties. On a grid from 0
++to 3 in steps of 0.1, the training halves selected 1.9 and 1.6. Mean
++squared standardized test residuals fell from 5.50 to 4.07 and from
++7.40 to 4.93, respectively. These are predictive scores without a
++test-set degrees-of-freedom adjustment. Omitting the three slots with
++reused data preserved both improvements. The test uses one hardware
++batch and a known classical frame prior. It cannot identify a device
++mechanism or validate energy accuracy.
+ 
+ Allowing a separate $\alpha_g$ per measurement group improves the
+ in-sample fit further, to $\chi^2/\mathrm{dof}=3.75$ at
+ $\alpha_g=(1.9,1.4,2.0,1.3)$, and yields the lowest energy we obtain from
+ this data, $0.637$~kcal/mol. We do not advance that number. Under the
+ earlier, $\alpha$-dependent weighting the same model moved to
+-$(2.0,1.5,2.1,1.6)$ and $0.678$~kcal/mol, and its held-out performance was
+-no better than the global model's in one fold and worse in the other, with
+-fitted vectors swinging between $(2.0,1.7,2.4,1.9)$ and
+-$(2.1,1.3,1.9,1.1)$. Four parameters are not determined by this dataset,
+-and the group structure is not stable enough to report as a result. The supported statement is the single global
+-rescaling; the group structure is suggestive only. We note that the two
++$(2.0,1.5,2.1,1.6)$ and $0.678$~kcal/mol, but this analysis did not independently validate the group-specific scales.
++We retain the single global rescaling as a diagnostic; the group structure is suggestive only. We note that the two
+ groups demanding the largest correction, groups $0$ and $2$, are the two
+ the residual decomposition independently flagged as worst.
+ 
+ Three conclusions follow, and the third is unwelcome. The correction
+ model's magnitude is genuinely miscalibrated, in the opposite direction to
+-our hypothesis. Repairing it removes only about a third of the $\chi^2$
++our hypothesis. Rescaling removes about two fifths of the $\chi^2$
+ excess, $5.93\to3.97$ against a target near unity, so the misspecification
+ extends beyond a scalar factor. And the better-fitting correction returns a
+ \emph{worse} energy, $0.940$ against $0.864$. Fit
+@@ -511,14 +518,16 @@
+ larger term. Reported bootstrap intervals in this setting should be
+ regarded as lower bounds on the true spread.
+ 
+-\subsection{A shot-noise floor, not a noise floor}
++\subsection{Finite-shot sensitivity}
+ 
+-The most consequential constraint we encountered is not device error. On
++On
+ one fresh $1100$-shot submission the \emph{zero-noise} ideal simulator
+ itself returned $1.225$~kcal/mol on the frame-free estimator. With no
+ device error of any kind, the estimator missed chemical accuracy from
+-counting statistics alone. Improved mitigation cannot repair this.
+-Scaling as $N^{-1/2}$ from the worst observed value, pushing the
++counting statistics alone. One trial cannot establish a general noise floor or separate the
++contributions of finite sampling and device errors on hardware.
++Using the worst observed simulator error of $2.46$~kcal/mol as an
++illustrative starting point and assuming $N^{-1/2}$ scaling, pushing the
+ frame-free estimator below $1$~kcal/mol would require roughly
+ $6.6\times10^3$ shots per circuit, which on the measured rate card costs
+ about $\$23{,}400$ for this design; below $0.5$~kcal/mol, about
+@@ -581,15 +590,39 @@
+ 03:36~UTC. Device calibration can drift between windows, so the dataset is
+ not a single-time-point snapshot, and any slow drift is aliased into what
+ we report as a static correction discrepancy. Whether the residuals track
+-the execution window is the second item of future work, and it is testable
+-from the committed per-circuit data.
++the execution window remains open. The committed parent job gives
++81 child identifiers but no verified time for each circuit. A valid
++analysis needs child-level execution records. Submission order cannot
++stand in for execution time.
+ 
+ \textbf{The three reused circuits} were taken at $2000$ shots from an
+ earlier job on the same device, so the dataset is not uniform in shot
+ count.
+ 
+-\textbf{$K=6$ truncation.} The Schmidt rank is truncated; the resulting
+-classical floor is far below the errors discussed here but is not zero.
++\textbf{$K=6$ truncation.} For two electrons of each spin in four orbitals the
++spin-fragment space has dimension $\binom{4}{2}=6$. Keeping all six
++components introduces no Schmidt truncation error in this sector.
++
++\subsection{A fixed-number diagnostic}
++In group 0 the ideal spin fragment has two occupied orbitals. Among
++ancilla-accepted shots, averaging slot means equally, the observed
++occupation deficit was 0.07037 on hardware and 0.00275 on the Forte-1
++simulator. All 21 hardware slots had a positive deficit. This is a
++readout statistic, not evidence of physical particle loss.
++
++For the four single-qubit Z labels, let $y_j$ be corrected observations
++and $\sigma_j$ the fixed marginal standard errors. Every feasible
++prediction $p$ satisfies $\sum_j p_j=0$. By Cauchy--Schwarz,
++\[
++ \sum_j (p_j-y_j)^2/\sigma_j^2 \ge
++ (\sum_j y_j)^2/\sum_j \sigma_j^2 .
++\]
++Summed over slots the lower bound is 147.2 at the locked scale and
++151.3 at 1.8 in the archived-ratio reconstruction. The corresponding
++single-Z scores rise from 301.3 to 369.5 even as the aggregate score
++falls. The scalar improvement therefore conceals a worsening subset.
++These scores use the paper's diagonal weighting, without accounting for
++within-circuit covariance.
+ 
+ \section{Conclusion}
+ 
+@@ -606,7 +639,7 @@
+ We did not reach chemical accuracy. We think the more useful output is the
+ pair of negative results: that raw-observable calibration does not certify
+ a correction model, and that at practical shot counts the oracle-free
+-estimator is limited by counting statistics rather than by device noise.
++estimator can miss the target even with ideal gates.
+ Both point away from more mitigation and towards lower-variance
+ estimators and honest fit reporting.
+ 

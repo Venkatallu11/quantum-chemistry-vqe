@@ -1,0 +1,43 @@
+--- a/vqe/task83_hw_correction_magnitude_refit.py
++++ b/vqe/task83_hw_correction_magnitude_refit.py
+@@ -102,9 +102,11 @@
+ N_RESTARTS = 4   # the locked pipeline's value; raise with --restarts
+ 
+ 
+-def frame_fit(ctx, corr):
+-    unit = {n: {l: 1.0 for l in ctx.non_id} for n in ctx.kept}
+-    U_hat, _, _ = t71.fit_joint_frame(np.eye(K), ctx.P_S, K, ctx.kept, ctx.non_id, corr, unit,
++def frame_fit(ctx, corr, train=None):
++    names = ctx.kept if train is None else train
++    corr = {n: corr[n] for n in names}
++    unit = {n: {l: 1.0 for l in ctx.non_id} for n in names}
++    U_hat, _, _ = t71.fit_joint_frame(np.eye(K), ctx.P_S, K, names, ctx.non_id, corr, unit,
+                                       np.random.default_rng(FRAME_SEED), n_restarts=N_RESTARTS)
+     return U_hat
+ 
+@@ -256,19 +258,19 @@
+         best = (None, np.inf)
+         for a in ALPHA_GRID:
+             corr = apply_alpha(post, rat, {gi: float(a) for gi in range(ng)})
+-            U = frame_fit(ctx, corr)
++            U = frame_fit(ctx, corr, fit_slots)
+             r, _ = residuals(ctx, post, corr, kept_shots, U, slots=fit_slots, mask=mask, rat=rat)
+-            c = float(r @ r / max(len(r) - N_THETA, 1))
++            c = float(r @ r / max(len(r), 1))
+             if c < best[1]:
+                 best = (float(a), c)
+         a_fit = best[0]
+         for tag, a in (("locked alpha=1.00", 1.0), (f"fitted alpha={a_fit:.2f}", a_fit)):
+             corr = apply_alpha(post, rat, {gi: float(a) for gi in range(ng)})
+-            U = frame_fit(ctx, corr)
++            U = frame_fit(ctx, corr, fit_slots)
+             r, _ = residuals(ctx, post, corr, kept_shots, U, slots=test_slots, mask=mask, rat=rat)
+-            c = float(r @ r / max(len(r) - N_THETA, 1))
+-            print(f"  fold {i+1}: {tag:22} -> held-out chi2/dof {c:.3f}")
+-            held.append({"fold": i + 1, "alpha": float(a), "held_out_chi2_dof": c,
++            c = float(r @ r / max(len(r), 1))
++            print(f"  fold {i+1}: {tag:22} -> held-out mean squared standardized residual {c:.3f}")
++            held.append({"fold": i + 1, "alpha": float(a), "held_out_mean_squared_standardized_residual": c,
+                          "fitted": tag.startswith("fitted")})
+ 
+     out = args.out or os.path.join(os.path.dirname(__file__),
