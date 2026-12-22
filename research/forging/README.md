@@ -94,3 +94,31 @@ Project against the existing basis twice, normalize and expand. In the eigenbasi
 [All settings and errors in kcal/mol](results/density.csv) include the four development spacings and eight further test spacings. The suffixes 025, 05, 1 and 2 mean α = 0.25, 0.5, 1 and 2. We fixed α = 0.5 from the development sweep before evaluating the test panel. Other settings are exploratory. At 2.03 Å errors were 0.27106 (baseline), 0.25984 (diagonal) and 0.24427 (full). The full method still missed at 2.05, 2.15 and 2.20 Å.
 
 These are deterministic H8 chain calculations with 11 solver Hamiltonian applications per method, excluding reference and setup work. The density products add classical cost and require the full 70 × 70 coefficient matrix. Equal application counts do not imply equal runtime. The eight spacings are correlated cases on one molecule. This study demonstrates neither a scaling advantage nor a hardware benefit.
+
+## Tasks 96–99. Can partial spin measurements help?
+
+The strongest result is a small average energy gain over equal-shot populations in a simulated measurement model. Full classical density updates still have lower average error. The solver still constructs the full state. These experiments test which entries the filter needs, without demonstrating efficient state preparation, hardware performance or quantum advantage.
+
+Run `python spin_run.py` here to regenerate the panels and check selected seeds. Run `python spin_report.py` to regenerate [the comparison CSV](results/spin.csv) from the work directories. The runner uses the same H8 Hamiltonian, reference and 11 solver applications as Task 95. The preparation and diagnostic calculations outside the solver are excluded from this count. No provider calls are made.
+
+### Compression and measurement
+
+* Task 96 screened fixed anchors, leading population blocks and orbital bit masks on 1.8, 1.9, 2.0 and 2.1 Å. We chose the diagonal and same-parity determinant pairs differing in four bits with weight 0.75. These 684 real off-diagonals are a subset of 2,415 possible pairs (1,199 same-parity pairs). The filter matrix need not be positive semidefinite.
+* Task 97 groups these pairs into 38 XOR masks of 18 disjoint pairs. Each pair uses the sum and difference basis. Half the measured probability difference estimates the real coherence. Each update uses 944 population shots and 64 per mask. The initial Hartree–Fock state is known. Nine subsequent updates cost 30,384 shots per solve. The equal-shot control uses 3,376 population shots per update. The smaller pop control uses only 944. Probabilities are computed directly from the simulated state, with no gate compilation.
+* Task 98 shrinks a raw estimate by b/(b+v), where b is the product of the two measured populations and v is their sum divided by four times the shots per mask. Zero b gives zero. Clip the result to ±√b. This is a biased heuristic based on the pairwise positivity bound. The avg variants average matrices from update index 3 through the current update, using zero-based indices. Random controls independently flip estimated signs. Different methods evolve their own states.
+* Task 99 tests a separate seed range with 2% uniform mixing of the spin density with I/70 at each sampled update. This is a synthetic sensitivity check, with no device calibration. All sampled stress arms use averaging. Population weights are 0.5, 0.75 and 1. The measured weight stays 0.75.
+
+### What held up
+
+The previous panel used seeds 0–99 at eight already studied spacings and informed the shrinkage choice. The fresh panel used 5000–5099 at 1.92, 1.98, 2.01, 2.025, 2.04 and 2.08 Å. Stress repeats those six geometries with seeds 9000–9099. The mean rows average spacings within each seed before resampling 100 seeds 10,000 times. Positive gains favor the named method over its comparator. Intervals describe sampling variability conditional on these geometries, without multiple-comparison adjustments. Deterministic controls are repeated for paired comparisons only.
+
+| Mean error in kcal/mol | Fresh | Stress |
+|---|---:|---:|
+| Averaged populations, weight 0.75 | 0.232759 | 0.232790 |
+| Averaged bounded coherences, weight 0.75 | 0.228090 | 0.228129 |
+| Same with randomized signs | 0.238091 | 0.237990 |
+| Full classical density, weight 0.5 | 0.221974 | 0.221974 |
+
+In the stress panel the best average population setting (weight 1) gave 0.232542. The paired mean gain was 0.004413 kcal/mol (95% bootstrap interval 0.003554 to 0.005283). The filtered method won on mean error at four of six spacings. It lost by 0.01881 at 1.98 Å and 0.00139 at 2.01 Å. Even the exact selected entries underperformed populations at 1.98 Å in the fresh panel. More shots alone may not resolve this.
+
+At 2.025 Å, 86/100 fresh bounded averages passed versus 26/100 averaged populations at the same weight. Under stress, 77/100 passed versus 67/100 at population weight 1. There were 24 paired gains and 14 losses in pass status. The paired 95% bootstrap interval for the pass-rate difference spans −2 to +22 percentage points. Mean error is the more convincing endpoint here. At 2.08 Å no filtered stress draw passed.
