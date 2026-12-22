@@ -61,3 +61,36 @@ Tasks 91–92 use 20 preparations of 700 shots and 15,999 interference shots spl
 | 1.9 | 0.28227 | 0.14419 | 4/100 |
 
 Errors are kcal/mol. Both methods use 11 full-sector Hamiltonian applications. Sampling and circuit costs are additional for the hybrid method. Across 500 trials measured signs beat randomized signs on overlap in 444 and on energy in 251. The hybrid method beat the classical control in **0/500**. Initial tests used 1.2, 1.4 and 1.8 Å. After changing preconditioning we added 1.7 and 1.9 Å. Seeds are shared across geometries. The runs measure synthetic sampling variability only.
+
+## Tasks 93–95. Can entanglement information lower energy error?
+
+**Yes for a classical reduced-density update on this H8 panel. The simulated interference measurements have no demonstrated advantage.** The 0.25 kcal/mol target was met at 5 of 8 additional spacings, compared with 3 for the unchanged solver and 4 for the diagonal filter. The full filter lowered error at all eight relative to both controls. Mean error fell from 0.26086 to 0.23815 kcal/mol. Mean percentage reduction across spacings was 8.55%.
+
+Run from this directory after installing the dependencies above.
+
+```bash
+python run.py steer
+python run.py density
+python verify_density.py
+```
+
+### Tasks 93 and 94. Noisy signs
+
+[Paired results](results/steering.txt) compare 100 draws per spacing per experiment at 1.8, 1.9, 2.0 and 2.1 Å under the Task 92 moderate model and shot allocation. Each candidate gets 11 Hamiltonian applications, starting with the same four-vector basis. The energy reference is used for scoring. All intervals are descriptive paired percentile bootstraps of mean gains, with 10,000 resamples within each spacing. Seeds are shared across spacings. There is no adjustment for multiple comparisons.
+
+* Task 93 uses draws 2000–2099. Remove the existing basis from the reconstructed vector and normalize to get z. Instead of replacing the normalized preconditioned residual r, try r + c z(zᵀr) with c = 1 or −0.5 before normalization. At 1.9 Å the measured signs improved squared overlap with the existing seed over randomized signs in 93/100 draws. Yet median squared alignment with r was only 0.00053. The solver already contains the seed. Replacing r cost an expansion, whereas both steering variants passed 100/100 compared with 4/100 for replacement. The unmodified solver already passed here.
+* Task 94 uses draws 3000–3099. Form P from normalized measured rows weighted by squared Schmidt coefficients. Apply the two-sided filter below once to the projected step. Compare with random signs on the same amplitudes, the diagonal of P (pop), the known rank-20 seed density (classical) and its diagonal (diag). Neither measured setting improved mean error over the unchanged solver at any of the four spacings. There is no reason in these results to pay for interference shots.
+
+### Task 95. Recompute the spin reduced density throughout the solve
+
+For each normalized Ritz vector reshaped as the real symmetric spin coefficient matrix C, compute P = CCᵀ. Given the diagonally preconditioned residual matrix R, use
+
+```text
+R_new = R + α (P R + R P)
+```
+
+Project against the existing basis twice, normalize and expand. In the eigenbasis of P this multiplies entry ij by 1 + α(p_i + p_j), emphasizing occupied Schmidt directions. The full density retains off-diagonal coherences in the determinant basis. The diagonal control drops those entries. This comparison does not isolate entanglement as the sole cause of improvement.
+
+[All settings and errors in kcal/mol](results/density.csv) include the four development spacings and eight further test spacings. The suffixes 025, 05, 1 and 2 mean α = 0.25, 0.5, 1 and 2. We fixed α = 0.5 from the development sweep before evaluating the test panel. Other settings are exploratory. At 2.03 Å errors were 0.27106 (baseline), 0.25984 (diagonal) and 0.24427 (full). The full method still missed at 2.05, 2.15 and 2.20 Å.
+
+These are deterministic H8 chain calculations with 11 solver Hamiltonian applications per method, excluding reference and setup work. The density products add classical cost and require the full 70 × 70 coefficient matrix. Equal application counts do not imply equal runtime. The eight spacings are correlated cases on one molecule. This study demonstrates neither a scaling advantage nor a hardware benefit.

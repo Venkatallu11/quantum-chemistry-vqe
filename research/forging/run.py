@@ -44,9 +44,12 @@ def run(tag):
         stage(root/'scaling','chem.py','prepare.py')
         stage(root/'native','core.py')
         d=tag.split('-')[-1] if '-' in tag else '1.6'
-        local.update(EARLY=str(int(tag.startswith('early'))),PANEL=f'h8_{d}.npz')
+        local.update(EARLY=str(int(tag.startswith(('early','steer')))),PANEL=f'h8_{d}.npz')
         call('prepare.py','8',d)
-        if tag=='interference':
+        if tag.startswith('density-'):
+            stage(root/'native','density.py')
+            call('density.py')
+        elif tag=='interference':
             stage(root/tag)
             call('circuit.py')
             call('verify.py')
@@ -61,6 +64,10 @@ def run(tag):
             stage(root/'native')
             for model in (['ideal','read','light','moderate','stress'] if tag=='native' else ['moderate']):
                 call('native.py',model)
+                if tag.startswith('steer'):
+                    call('steer.py',model)
+                    call('filter_spin.py',model)
+                    continue
                 call('trials.py',model,'100')
                 call('fidelity.py',model)
             if tag=='native':
@@ -69,9 +76,18 @@ def run(tag):
     print(tag,w/'output.txt',flush=True)
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
-    parser.add_argument('task',choices=['check','h4','scaling','interference','native','geometry'])
+    parser.add_argument('task',choices=['check','h4','scaling','interference','native','geometry','steer','density'])
     task=parser.parse_args().task
-    if task=='geometry':
+    if task=='density':
+        with ThreadPoolExecutor(3) as pool:
+            list(pool.map(run,['density-'+d for d in ['1.75','1.8','1.85','1.9','1.95','2.0','2.02','2.03','2.05','2.1','2.15','2.2']]))
+        subprocess.run([sys.executable,root/'density_report.py'],cwd=root,check=True)
+    elif task=='steer':
+        with ThreadPoolExecutor(3) as pool:
+            list(pool.map(run,['steer-'+d for d in ['1.8','1.9','2.0','2.1']]))
+        run_report = root/'steering_report.py'
+        subprocess.run([sys.executable,run_report],cwd=root,check=True)
+    elif task=='geometry':
         tags=['late-'+d for d in ['1.2','1.4','1.8']]+['early-'+d for d in ['1.2','1.4','1.7','1.8','1.9']]
         with ThreadPoolExecutor(3) as pool:
             list(pool.map(run,tags))
