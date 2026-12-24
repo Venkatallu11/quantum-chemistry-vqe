@@ -136,3 +136,29 @@ The exploratory screen in native/response.py used 2.08 Å, ranks 0, 1, 2, 4, 6, 
 With 21 interaction factors, the original implementation uses 44 dense 70 × 70 products per H application. Rank8 adds 18 products per update, so 11 applications plus 10 corrections cost 664 products versus 704 for 16 baseline applications. Other spacings can retain more factors. This count excludes preprocessing, diagnostic runs, vector operations and small projected solves. It is not a timing benchmark.
 
 In the CSV base11/12/15 are ordinary diagonal solvers. Off and rank8 use no density filter. Full and rank8full add the exact classical density filter with weight 0.75. These deterministic rows use binary passes. The other rows count passes out of 100 seeds (10100–10199) under Task 99 sampling and 2% mixing. Previous uses the original bounded update. Bounded, random and population controls all use the F correction alone before filtering. Positive gains favor the row over off. Intervals use 10,000 paired bootstrap resamples of seed indices. The measurements still require full simulated states. The strongest result is classical and does not establish quantum advantage.
+
+## Tasks 101–102. H10 and H12 transfer
+
+Run `python large_run.py` from this folder with NumPy and SciPy. Allow several minutes for the H12 reference alone. The runner writes per-case logs into work/large and prints convergence rows along with progress. Use `python large_report.py > work/large/convergence.csv` to isolate the table. Files in results are snapshots. No credentials are needed.
+
+The larger systems use sparse fixed-spin determinant operators. H8, H10 and H12 have 4,900, 63,504 and 853,776 coefficients respectively in the half-filled sector. The solver still stores complete state vectors. The energy reference uses a separate random-start Lanczos eigensolver on the same STO-3G Hamiltonian, with a residual check below 1e-8 Hartree. This checks numerical convergence within the model, without independent chemical validation. A separate implementation using unfactored integrals checks 32 output entries for each size at 2.08 Å. Its largest absolute discrepancy was 1.08e-13. The H8 reference agreed with the earlier dense implementation to 1e-13 Hartree.
+
+[Convergence data](results/convergence.csv) track every expansion. Base is the unmodified diagonal solver. Off adds only the same-spin term. Fixed carries over eight interaction factors at damping 0.5 from Task 100. Scaled keeps as many factors as atoms at 0.5. Tuned uses the same factor count at 0.45, chosen by the lowest step-11 error in an [H10 damping sweep](results/damping.csv) at 2.08 Å. The H12 fixed and scaled trajectories were already in progress when choosing damping. These are exploratory comparisons. [Additional H10 spacings](results/transfer.csv) use the same settings. A rank of −1 in that table denotes the diagonal baseline.
+
+The added preconditioner requires two sparse matrix products for each retained factor and two for the same-spin term per expansion. The number of full Hamiltonian actions excludes setup, scoring, diagnostics and the partial actions. No runtime or asymptotic advantage is inferred.
+
+### Measurement check
+
+At 2.08 Å on H10, simulated measurements steer the corrected residual with weight 0.75, using the same 2% uniform mixing and 30,384 shots per solve as Task 99. At each sampled update we rank 110 symmetry-compatible masks by summed products of observed populations, keep 38 and use 64 shots per mask. Each mask covers 60 determinant pairs. Bounded and randomized arms use 944 population shots per update. The population control gets all 3,376. Estimates are averaged starting at update index 3. This assumes ideal access to the reduced state before mixing.
+
+Across [24 matched seeds](results/measure.csv), mean errors were 0.11064 for bounded coherences, 0.10668 for populations and 0.10981 for random signs. Bounded won 0/24 against populations and 6/24 against random signs. The classical step alone gave 0.07757. This evidence favors omitting the measurement filter for this case. No H12 measurement runs were made.
+
+### Energy error at 2.08 Å in kcal/mol
+
+| Chain | Base 11 | Fixed 11 | Scaled 11 | Tuned 11 | Base 16 | Tuned 16 |
+|---|---:|---:|---:|---:|---:|---:|
+| H8 | 0.33906 | 0.01564 | 0.01564 | 0.00863 | 0.06433 | 0.00025 |
+| H10 | 1.03632 | 0.26977 | 0.21124 | 0.07757 | 0.18599 | 0.00875 |
+| H12 | 1.69378 | 0.52253 | 0.28843 | 0.23318 | 0.37523 | 0.02752 |
+
+The original fixed rule missed the 0.25 threshold on both larger chains at step 11. The revised classical rule passed on both, including H12 at one geometry only. At 11 applications on H10 it also gave 0.04118 and 0.11602 at 1.98 and 2.18 Å.
