@@ -1,0 +1,27 @@
+import numpy as np, chem, sys
+from scipy.sparse.linalg import LinearOperator,eigsh
+n=int(sys.argv[1]);d=float(sys.argv[2])
+S,T,V,g,N=chem.integrals([('H',(i*d,0.,0.)) for i in range(n)])
+hf,C,h=chem.rhf(S,T,V,g,N,n)
+g=np.einsum('pi,qj,pqrs,rk,sl->ijkl',C,C,g,C,C,optimize=True)
+b=[i for i in range(2**n) if i.bit_count()==n//2]
+m=len(b)
+E=np.zeros((n,n,m,m))
+for t,v in enumerate(b):
+ for j in range(n):
+  if not v>>j&1:continue
+  a=v^(1<<j)
+  for i in range(n):
+   if a>>i&1:continue
+   E[i,j,b.index(a|(1<<i)),t]=(-1)**((v%(1<<j)).bit_count()+(a%(1<<i)).bit_count())
+F=np.einsum('ij,ijab->ab',C.T@h@C-.5*np.einsum('ijjl->il',g),E)+.5*np.einsum('ijkl,ijac,klcb->ab',g,E,E,optimize=True)
+w,Y=np.linalg.eigh(g.reshape(n*n,-1))
+D=((Y[:,w>1e-13]*np.sqrt(w[w>1e-13])).T@E.reshape(n*n,-1)).reshape(-1,m,m)
+def H(x):
+ x=x.reshape(m,m)
+ return (F@x+x@F.T+N*x+(D@x@D.transpose(0,2,1)).sum(0)).ravel()
+v=np.zeros(m*m);v[0]=1
+assert abs(H(v)[0]-hf)<1e-6
+ref,q=eigsh(LinearOperator((m*m,m*m),matvec=H,dtype=float),k=1,which='SA',tol=1e-11,v0=np.random.default_rng(88).normal(size=m*m))
+assert np.linalg.norm(H(q[:,0])-ref[0]*q[:,0])<1e-8
+np.savez(f'h{n}_{d}.npz',F=F,D=D,N=N,b=b,ref=ref[0],n=n,d=d)

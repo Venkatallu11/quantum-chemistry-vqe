@@ -1,0 +1,97 @@
+1.8 A control 0.09634735
+fidelity medians measured/random 0.1335276 0.0696448 wins 91
+alignment2 medians measured/random 0.0005438 0.0004774 wins 48
+replace median 0.18411639 passes 100
+  vs control wins 0 mean gain -0.08700077 CI [-0.08764758, -0.08624989]
+  vs random wins 57 mean gain +0.00082121 CI [+0.00000476, +0.00169772]
+boost median 0.09665895 passes 100
+  vs control wins 25 mean gain -0.00050597 CI [-0.00068388, -0.00034742]
+  vs random wins 51 mean gain -0.00002188 CI [-0.00025567, +0.00021249]
+damp median 0.09636204 passes 100
+  vs control wins 46 mean gain -0.00010939 CI [-0.00016745, -0.00005442]
+  vs random wins 44 mean gain -0.00006050 CI [-0.00012987, +0.00000880]
+1.9 A control 0.14419435
+fidelity medians measured/random 0.1217322 0.0711818 wins 93
+alignment2 medians measured/random 0.0005285 0.0007803 wins 47
+replace median 0.28095603 passes 4
+  vs control wins 0 mean gain -0.13907054 CI [-0.14177321, -0.13637208]
+  vs random wins 53 mean gain +0.00482114 CI [+0.00059596, +0.00924814]
+boost median 0.14416443 passes 100
+  vs control wins 51 mean gain +0.00022435 CI [-0.00057514, +0.00115015]
+  vs random wins 51 mean gain -0.00124043 CI [-0.00285003, +0.00028219]
+damp median 0.14430962 passes 100
+  vs control wins 36 mean gain -0.00010777 CI [-0.00043399, +0.00024349]
+  vs random wins 53 mean gain +0.00040731 CI [-0.00021455, +0.00102040]
+2.0 A control 0.22871729
+fidelity medians measured/random 0.1199927 0.0589578 wins 89
+alignment2 medians measured/random 0.0006692 0.0013291 wins 37
+replace median 0.43374631 passes 0
+  vs control wins 0 mean gain -0.20060225 CI [-0.20481894, -0.19638764]
+  vs random wins 46 mean gain -0.00405946 CI [-0.00970596, +0.00161461]
+boost median 0.23149920 passes 94
+  vs control wins 31 mean gain -0.00516789 CI [-0.00740744, -0.00285123]
+  vs random wins 56 mean gain +0.00295517 CI [-0.00040633, +0.00619945]
+damp median 0.22791489 passes 100
+  vs control wins 65 mean gain +0.00290829 CI [+0.00169872, +0.00420995]
+  vs random wins 40 mean gain -0.00313435 CI [-0.00550422, -0.00083247]
+2.1 A control 0.36647799
+fidelity medians measured/random 0.1176938 0.0560693 wins 91
+alignment2 medians measured/random 0.0006381 0.0010370 wins 42
+replace median 0.63442465 passes 0
+  vs control wins 0 mean gain -0.26514330 CI [-0.26713270, -0.26265756]
+  vs random wins 37 mean gain -0.00908603 CI [-0.01410480, -0.00417558]
+boost median 0.36916318 passes 0
+  vs control wins 22 mean gain -0.00669498 CI [-0.00869662, -0.00487544]
+  vs random wins 56 mean gain +0.00135004 CI [-0.00148067, +0.00410788]
+damp median 0.36633590 passes 0
+  vs control wins 53 mean gain +0.00023758 CI [-0.00027360, +0.00073984]
+  vs random wins 51 mean gain +0.00022000 CI [-0.00054125, +0.00101107]
+Spin filter, new draws
+1.8 boost median 0.09819007 passes 100
+  vs control median 0.09634735 wins 0 mean gain -0.00197461 CI [-0.00212823, -0.00181981]
+  vs random median 0.09892406 wins 66 mean gain +0.00068138 CI [+0.00041849, +0.00096244]
+  vs pop median 0.09711204 wins 6 mean gain -0.00120150 CI [-0.00135671, -0.00104608]
+  vs classical median 0.09592774 wins 0 mean gain -0.00239421 CI [-0.00254783, -0.00223942]
+  vs diag median 0.09888140 wins 77 mean gain +0.00055945 CI [+0.00040583, +0.00071424]
+1.8 damp median 0.09678477 passes 100
+  vs control median 0.09634735 wins 17 mean gain -0.00039106 CI [-0.00047003, -0.00031269]
+  vs random median 0.09658734 wins 43 mean gain -0.00016616 CI [-0.00029920, -0.00003622]
+  vs pop median 0.09614225 wins 9 mean gain -0.00059831 CI [-0.00067746, -0.00051961]
+  vs classical median 0.09703061 wins 76 mean gain +0.00029221 CI [+0.00021323, +0.00037057]
+  vs diag median 0.09590242 wins 2 mean gain -0.00083598 CI [-0.00091496, -0.00075761]
+1.9 boost median 0.14701577 passes 100
+  vs control median 0.14419435 wins 19 mean gain -0.00250959 CI [-0.00315568, -0.00185231]
+  vs random median 0.14844849 wins 62 mean gain +0.00168413 CI [+0.00065242, +0.00271087]
+  vs pop median 0.14640592 wins 41 mean gain -0.00029551 CI [-0.00093419, +0.00035425]
+  vs classical median 0.14283323 wins 12 mean gain -0.00387070 CI [-0.00451679, -0.00321342]
+  vs diag median 0.14951388 wins 85 mean gain +0.00280995 CI [+0.00216386, +0.00346723]
+1.9 damp median 0.14496480 passes 100
+  vs control median 0.14419435 wins 34 mean gain -0.00049856 CI [-0.00083648, -0.00014040]
+  vs random median 0.14439354 wins 39 mean gain -0.00065709 CI [-0.00123801, -0.00008713]
+  vs pop median 0.14321719 wins 17 mean gain -0.00147288 CI [-0.00181084, -0.00111842]
+  vs classical median 0.14542401 wins 67 mean gain +0.00073110 CI [+0.00039318, +0.00108926]
+  vs diag median 0.14220962 wins 7 mean gain -0.00248329 CI [-0.00282121, -0.00212513]
+2.0 boost median 0.23430936 passes 99
+  vs control median 0.22871729 wins 14 mean gain -0.00554171 CI [-0.00674730, -0.00433060]
+  vs random median 0.23190869 wins 37 mean gain -0.00452001 CI [-0.00696217, -0.00222771]
+  vs pop median 0.22734130 wins 8 mean gain -0.00691346 CI [-0.00810780, -0.00571293]
+  vs classical median 0.22461390 wins 6 mean gain -0.00964510 CI [-0.01085070, -0.00843400]
+  vs diag median 0.22642790 wins 7 mean gain -0.00783109 CI [-0.00903669, -0.00661999]
+2.0 damp median 0.22976668 passes 100
+  vs control median 0.22871729 wins 35 mean gain -0.00085172 CI [-0.00143371, -0.00026008]
+  vs random median 0.23085785 wins 61 mean gain +0.00119444 CI [+0.00042678, +0.00196258]
+  vs pop median 0.22933415 wins 42 mean gain -0.00024339 CI [-0.00082011, +0.00034843]
+  vs classical median 0.23165455 wins 77 mean gain +0.00208554 CI [+0.00150355, +0.00267718]
+  vs diag median 0.22962508 wins 48 mean gain +0.00005607 CI [-0.00052591, +0.00064772]
+2.1 boost median 0.37510663 passes 0
+  vs control median 0.36647799 wins 1 mean gain -0.00924864 CI [-0.01018285, -0.00834313]
+  vs random median 0.37496248 wins 50 mean gain +0.00031753 CI [-0.00106466, +0.00171272]
+  vs pop median 0.36799414 wins 4 mean gain -0.00771418 CI [-0.00865724, -0.00680229]
+  vs classical median 0.36001653 wins 0 mean gain -0.01571010 CI [-0.01664430, -0.01480458]
+  vs diag median 0.36902410 wins 5 mean gain -0.00670253 CI [-0.00763673, -0.00579701]
+2.1 damp median 0.36784740 passes 0
+  vs control median 0.36647799 wins 20 mean gain -0.00184224 CI [-0.00233508, -0.00135872]
+  vs random median 0.36810184 wins 48 mean gain -0.00021967 CI [-0.00099991, +0.00054165]
+  vs pop median 0.36593493 wins 13 mean gain -0.00239160 CI [-0.00288072, -0.00190687]
+  vs classical median 0.37107896 wins 85 mean gain +0.00275873 CI [+0.00226588, +0.00324225]
+  vs diag median 0.36586853 wins 15 mean gain -0.00245170 CI [-0.00294455, -0.00196818]
